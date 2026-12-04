@@ -25,3 +25,18 @@ export function attendanceSaveInput(att:any,date:string,classId:string,final:boo
  const {version,...data}=att;
  return {kind:'attendance',id:date+'_'+classId,version,data:{...data,status:isFinal?'final':'draft'}};
 }
+
+type AttendanceSession = {
+ data: {date?: string; status?: string; deleted?: boolean; rows?: {studentUid: string; status: string}[]};
+};
+
+export function countAttendedSessions(sessions: AttendanceSession[], month: string) {
+ const counts = new Map<string, number>();
+ if (!month) return counts;
+ for (const {data} of sessions) {
+  if (data.deleted || data.status !== 'final' || data.date?.slice(0, 7) !== month) continue;
+  const present = new Set((data.rows ?? []).filter(row => row.status === 'present').map(row => row.studentUid));
+  for (const id of present) counts.set(id, (counts.get(id) ?? 0) + 1);
+ }
+ return counts;
+}

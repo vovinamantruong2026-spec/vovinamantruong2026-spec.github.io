@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {reconcileAttendance} from '../src/attendance.ts';
+import {reconcileAttendance,countAttendedSessions} from '../src/attendance.ts';
 import {recoveryPlan} from '../src/recovery-plan.ts';
 import {codeReservations} from '../src/student-codes.ts';
 const s=(id,classId='C1')=>({kind:'student',id,data:{id:'Code-'+id,name:id,classId}});
@@ -10,3 +10,13 @@ assert.throws(()=>codeReservations([s('A'),{...s('B'),data:{...s('B').data,id:'c
 const valid={format:'antruong-v2',records:[{kind:'class',id:'C1',data:{name:'Class'}},s('S1'),{kind:'attendance',id:'DATE_C1',data:{classId:'C1',status:'draft',rows:[{studentUid:'S1',status:'present'}]}}]};
 assert.equal(recoveryPlan(valid).counts.students,1);assert.throws(()=>recoveryPlan({...valid,records:[...valid.records,s('S1')]}),/trùng/);assert.throws(()=>recoveryPlan({...valid,records:valid.records.filter(r=>r.kind!=='student')}),/Điểm danh/);assert.equal(recoveryPlan({...valid,records:[{...s('S1'),data:{...s('S1').data,password:'never-store'}},valid.records[0]]}).rows[0].data.password,undefined);
 console.log('PASS: roster additions/transfers/deletions preserve marks, makeup and final sessions; normalized duplicate codes rejected; recovery validates links, duplicates and strips secrets');
+
+const present = {studentUid:'S1',status:'present'};
+const session = (date, rows, settings={}) => ({data:{date,rows,status:'final',...settings}});
+assert.deepEqual([...countAttendedSessions([
+ session('2026-12-01',[present,present,{studentUid:'S2',status:'absent'}],{classId:'C1'}),
+ session('2026-12-01',[{...present,makeup:true}],{classId:'C2'}),
+ session('2026-12-02',[present],{status:'draft'}),
+ session('2026-12-03',[present],{deleted:true}),
+ session('2026-11-30',[present]),
+], '2026-12')], [['S1',2]]);
