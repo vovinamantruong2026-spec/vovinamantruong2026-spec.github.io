@@ -37,11 +37,11 @@ type AttendanceSession = {
  data: {date?: string; status?: string; deleted?: boolean; rows?: {studentUid: string; status: string}[]};
 };
 
-export function countAttendedSessions(sessions: AttendanceSession[], month: string) {
+export function countAttendedSessions(sessions: AttendanceSession[], period: string | null) {
  const counts = new Map<string, number>();
- if (!month) return counts;
+ if (period === '') return counts;
  for (const {data} of sessions) {
-  if (data.deleted || data.status !== 'final' || data.date?.slice(0, 7) !== month) continue;
+  if (data.deleted || data.status !== 'final' || typeof data.date !== 'string' || (period !== null && !data.date.startsWith(period))) continue;
   const present = new Set((data.rows ?? []).filter(row => row.status === 'present').map(row => row.studentUid));
   for (const id of present) counts.set(id, (counts.get(id) ?? 0) + 1);
  }

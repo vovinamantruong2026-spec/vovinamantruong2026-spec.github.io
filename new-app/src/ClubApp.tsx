@@ -291,7 +291,7 @@ export default function ClubApp(){
   classes={classes} template={config.rankCardTemplate} mayEdit={rankCardAllowed(actor,true)}
   initialStudentId={rankCardFocus} onLinkProfiles={permitted('students_direct')?linkRankCards:undefined}
   onSave={saveRankCard} loadForPrint={loadRankCards}/>}
- {tab==='diligence'&&<AttendanceInsights students={allStudents} sessions={sessions} classes={classes} className={className}/>}
+ {tab==='diligence'&&<AttendanceInsights showAttendanceCount={canUseAttendanceCounter} students={allStudents} sessions={sessions} classes={classes} className={className}/>}
  {tab==='students'&&<><div className="section-toolbar"><p>Xuất theo bộ lọc lớp, trạng thái và tìm kiếm đang chọn</p><div className="student-excel-buttons">{permitted('students_direct')&&<StudentExcelImport records={records} classes={classes} today={today()} busy={studentImportBusy} onBusy={setStudentImportBusy} onSave={async write=>{
   const {record}=await mutate({kind:'student',...write});
   setState((previous:any)=>previous?{...previous,records:applyConfirmedRecord(previous.records,record)}:previous);

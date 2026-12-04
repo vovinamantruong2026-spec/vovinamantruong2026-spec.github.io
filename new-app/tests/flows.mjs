@@ -30,3 +30,8 @@ assert.equal(savedSecondShift.id,'2026-12-04_C1~ca~2');
 assert.equal(restoredAttendanceDraft(secondShift,firstShift),null);
 assert.throws(()=>attendanceSaveInput(firstShift,firstShift.date,'C1',true,2),/Đang tải/);
 assert.equal(countAttendedSessions([savedFirstShift,savedSecondShift],'2026-12').get('S1'),2);
+
+const history = [savedFirstShift, savedSecondShift, session('2026-11-30',[{...present,makeup:true}]), session('2025-12-04',[present])];
+assert.equal(countAttendedSessions(history,'2026-12').get('S1'),2);
+assert.equal(countAttendedSessions(history,'2026').get('S1'),3);
+assert.equal(countAttendedSessions(history,null).get('S1'),4);
