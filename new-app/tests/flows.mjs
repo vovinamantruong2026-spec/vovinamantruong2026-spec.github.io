@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {reconcileAttendance,countAttendedSessions} from '../src/attendance.ts';
+import {reconcileAttendance,countAttendedSessions,attendanceSaveInput,restoredAttendanceDraft} from '../src/attendance.ts';
 import {recoveryPlan} from '../src/recovery-plan.ts';
 import {codeReservations} from '../src/student-codes.ts';
 const s=(id,classId='C1')=>({kind:'student',id,data:{id:'Code-'+id,name:id,classId}});
@@ -20,3 +20,13 @@ assert.deepEqual([...countAttendedSessions([
  session('2026-12-03',[present],{deleted:true}),
  session('2026-11-30',[present]),
 ], '2026-12')], [['S1',2]]);
+
+const firstShift = {date:'2026-12-04',classId:'C1',version:0,status:'draft',rows:[present]};
+const secondShift = {...firstShift,shift:2};
+const savedFirstShift = attendanceSaveInput(firstShift,firstShift.date,'C1',true);
+const savedSecondShift = attendanceSaveInput(secondShift,firstShift.date,'C1',true,2);
+assert.equal(savedFirstShift.id,'2026-12-04_C1');
+assert.equal(savedSecondShift.id,'2026-12-04_C1~ca~2');
+assert.equal(restoredAttendanceDraft(secondShift,firstShift),null);
+assert.throws(()=>attendanceSaveInput(firstShift,firstShift.date,'C1',true,2),/Đang tải/);
+assert.equal(countAttendedSessions([savedFirstShift,savedSecondShift],'2026-12').get('S1'),2);
